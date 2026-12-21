@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кампус-Шеринг — кликабельный прототип</title>
+<meta name="claude:search" content="Кликабельный прототип мобильного приложения «Кампус-Шеринг» для обмена вещами между студентами. Можно пройти сценарии: вход, лента с фильтрами, карточка вещи, чат, размещение объявления, профиль и отзывы. Экран телефона с оранжевыми акцентами и панелью сценариев сбоку.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff3ec,#1b1512);--panel:light-dark(#ffffff,#26201c);--ink:light-dark(#1e1e24,#f4eee9);--mute:light-dark(#6b6670,#b3aaa4);
+ --line:light-dark(#ece4de,#3a322d);--brand:#ee5a24;--brand-ink:#fff;--soft:light-dark(#fff3ec,#33261f);--ok:#1a9e5c;--bad:#d63031;--screen:light-dark(#f7f5f3,#17130f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:start}
+.side h1{font-size:44px;line-height:1.05;margin:8px 0 12px;font-weight:800}
+.side>p{color:var(--mute);max-width:60ch;margin:0 0 20px}
+.sc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.sc h3{margin:0 0 6px;font-size:17px}
+.sc ol{margin:0 0 10px;padding-left:20px;color:var(--mute);font-size:15px}
+.sc button{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;min-height:44px}
+.map{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.map button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;min-height:40px;font-size:14px}
+.map button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+.phone{position:sticky;top:16px;width:100%;max-width:400px;height:min(820px,calc(100vh - 32px));min-height:640px;background:#111;border-radius:44px;padding:12px;box-shadow:0 30px 60px -20px rgba(80,30,10,.35)}
+.scr{height:100%;background:var(--screen);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.bar{display:flex;align-items:center;gap:8px;padding:18px 16px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar h2{font-size:19px;margin:0;flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:0;background:transparent;width:44px;height:44px;border-radius:12px;font-size:22px;display:grid;place-items:center}
+.ib:hover{background:var(--soft)}
+.tb{color:var(--brand);font-weight:700;border:0;background:none;min-height:44px;padding:0 6px}
+.body{flex:1;overflow-y:auto;padding:14px 14px 20px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line);padding-bottom:10px}
+.tabs button{border:0;background:none;padding:8px 2px 4px;font-size:12px;color:var(--mute);display:grid;justify-items:center;gap:2px;min-height:52px}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--brand);font-weight:700}
+.badge{background:var(--brand);color:#fff;border-radius:999px;font-size:10px;padding:0 6px;margin-left:2px}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.sel{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:16px;margin-bottom:12px;min-height:44px}
+.card{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;background:var(--panel);border-radius:16px;padding:10px;margin-bottom:10px;border:1px solid var(--line);text-align:left;width:100%}
+.card .ph{width:88px;height:88px;border-radius:12px;overflow:hidden}
+.ph svg{width:100%;height:100%;display:block}
+.card b{display:block;font-size:15px;line-height:1.3}
+.price{color:var(--brand);font-weight:800}
+.meta{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;font-weight:700;margin-bottom:4px}
+.t-rent{background:#ffe3d6;color:#a63a10}.t-sale{background:#dbe8ff;color:#1c4fa8}.t-free{background:#d8f3e4;color:#11693d}
+.state{text-align:center;padding:48px 16px;color:var(--mute)}
+.state .big{font-size:44px;line-height:1;margin-bottom:10px;color:var(--brand)}
+.state h3{color:var(--ink);margin:0 0 6px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px 16px;font-weight:800;background:var(--brand);color:#fff;min-height:48px;margin-top:10px}
+.btn.sec{background:var(--soft);color:var(--brand)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero{border-radius:18px;overflow:hidden;height:220px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}
+.ava{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.kv span:nth-child(odd){color:var(--mute)}
+.stars{color:#f59f00;letter-spacing:1px}
+.f label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.f input[type=text],.f input[type=tel],.f input[type=number],.f input[type=email],.f input[type=password],.f select,.f textarea,.f input[type=date]{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.f textarea{min-height:80px;resize:vertical}
+.f .err{border-color:var(--bad)!important}
+.emsg{color:var(--bad);font-size:13px;margin-top:4px}
+.radios{display:grid;gap:6px}
+.radios label,.checks label{display:flex;align-items:center;gap:10px;font-weight:600;margin:0;min-height:40px}
+.radios input,.checks input{width:20px;height:20px;accent-color:var(--brand)}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;min-height:44px}
+.sw input{appearance:none;width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;transition:.2s;flex:none}
+.sw input::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked{background:var(--brand)}.sw input:checked::after{left:23px}
+.photo{height:170px;border-radius:14px;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--mute)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.summary{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px}
+.msgs{display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.35}
+.m small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.m.in{background:var(--panel);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.m.out{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.compose{display:flex;gap:8px;padding:10px 12px 14px;background:var(--panel);border-top:1px solid var(--line)}
+.compose input{flex:1;border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:var(--screen);font-size:16px}
+.compose button{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:18px}
+.compose button:disabled{opacity:.4}
+.thread{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left}
+.thread .ph{width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none}
+.star-pick{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.star-pick button{font-size:36px;border:0;background:none;color:#d9d3cd;width:48px;height:48px}
+.star-pick button.on{color:#f59f00}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:14px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--brand);border-radius:50%;margin:60px auto;animation:r 0.8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.logo{display:grid;place-items:center;width:84px;height:84px;border-radius:24px;background:var(--brand);margin:30px auto 14px}
+.center{text-align:center}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{position:static;margin:0 auto;order:-1;height:760px}.side h1{font-size:34px}}
+@media(max-width:440px){.wrap{padding:0 0 30px}.phone{border-radius:0;padding:0;height:100svh;min-height:600px;box-shadow:none}.scr{border-radius:0}.side{padding:0 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <section class="side">
+  <h1>Кампус-Шеринг</h1>
+  <p>Кликабельный прототип Android-приложения для обмена вещами между студентами одного вуза и общежития. Нажимайте прямо на экран телефона или запустите сценарий ниже. Данные фейковые, как в приложении.</p>
+  <div id="scen"></div>
+  <div class="sc"><h3>Все экраны</h3><div class="map" id="map"></div></div>
+  <p class="note">Вход для демо: student@campus.edu, пароль 123456. Состояния ошибки и пустые экраны включаются в «Профиль → Режим демонстрации». Все люди, вещи и сообщения выдуманы.</p>
+ </section>
+ <div class="phone"><div class="scr" id="scr"></div></div>
+</div>
+
+<script>
+{
+const CATS=[
+ {id:'tools',n:'Инструменты',c:'#f08c00'},{id:'clothes',n:'Одежда и костюмы',c:'#d6336c'},{id:'books',n:'Учебники',c:'#1c7ed6'},
+ {id:'tech',n:'Техника',c:'#5f3dc4'},{id:'sport',n:'Спорт и отдых',c:'#2f9e44'},{id:'home',n:'Для дома',c:'#0c8599'},{id:'other',n:'Другое',c:'#868e96'}];
+const LOCS=['Корпус А (главный)','Корпус Б','Корпус В','Общежитие №1','Общежитие №2','Общежитие №3'];
+const DEAL={rent:'На время',sale:'Продам',free:'Отдам бесплатно'};
+const GLYPH={
+ tools:'<g transform="rotate(45 50 50)"><rect x="44" y="34" width="12" height="50" rx="6"/><circle cx="50" cy="30" r="17"/><rect x="45" y="8" width="10" height="20" fill="BG"/></g>',
+ clothes:'<path d="M36 22 50 30 64 22 82 34 74 48 66 44 66 80 34 80 34 44 26 48 18 34Z"/>',
+ books:'<rect x="26" y="20" width="48" height="60" rx="5"/><rect x="34" y="20" width="4" height="60" fill="BG"/><rect x="44" y="32" width="22" height="4" rx="2" fill="BG"/><rect x="44" y="42" width="16" height="4" rx="2" fill="BG"/>',
+ tech:'<rect x="16" y="36" width="68" height="32" rx="7"/><circle cx="64" cy="52" r="11" fill="BG"/><circle cx="64" cy="52" r="6"/><rect x="24" y="68" width="6" height="8" rx="2"/><rect x="70" y="68" width="6" height="8" rx="2"/><rect x="24" y="44" width="22" height="4" rx="2" fill="BG"/>',
+ sport:'<circle cx="50" cy="50" r="30"/><path d="M22 42Q50 54 78 42M24 62Q50 48 76 62M50 20Q38 50 50 80" stroke="BG" stroke-width="4" fill="none"/>',
+ home:'<path d="M50 18 84 46 75 46 75 80 25 80 25 46 16 46Z"/><rect x="43" y="56" width="14" height="24" rx="2" fill="BG"/>',
+ other:'<rect x="20" y="30" width="60" height="48" rx="5"/><rect x="16" y="24" width="68" height="14" rx="4"/><rect x="44" y="24" width="12" height="54" fill="BG" opacity=".35"/>'};
+const pic=cat=>{const c=CATS.find(x=>x.id===cat)||CATS[6];return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${c.c}"/><g fill="#fff">${GLYPH[c.id].replaceAll('BG',c.c)}</g></svg>`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={
+ feed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+ add:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+ chats:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'};
+
+const USERS={
+ me:{n:'Алексей Смирнов',g:'ИВТ-41',loc:'Общежитие №2',c:'#ee5a24'},
+ u2:{n:'Мария Ковалёва',g:'ЭК-32',loc:'Общежитие №1',c:'#d6336c'},
+ u3:{n:'Никита Орлов',g:'ЮР-21',loc:'Корпус Б',c:'#1c7ed6'},
+ u4:{n:'Анна Белова',g:'МТ-41',loc:'Общежитие №2',c:'#2f9e44'},
+ u5:{n:'Игорь Петров',g:'ФИЗ-31',loc:'Корпус А (главный)',c:'#5f3dc4'}};
+const today=new Date();const dstr=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+const plus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d};
+let S;
+function fresh(){
+ S={auth:false,net:false,newbie:false,q:'',cat:'all',loc:'all',
+ L:[
+  {id:1,t:'Дрель-шуруповёрт Bosch',cat:'tools',deal:'rent',p:150,days:3,loc:'Общежитие №1',o:'u2',d:'Аккумуляторная, два аккумулятора и набор бит. Отдам на выходные или на пару дней.',cond:4,dep:true,until:plus(30),pub:true},
+  {id:2,t:'Деловой костюм, размер 48',cat:'clothes',deal:'rent',p:300,days:2,loc:'Корпус Б',o:'u3',d:'Тёмно-синий, надевал один раз на защиту. Подойдёт для собеседования или конференции.',cond:5,dep:true,until:plus(60),pub:true},
+  {id:3,t:'Фихтенгольц, мат. анализ, том 1',cat:'books',deal:'sale',p:400,loc:'Общежитие №2',o:'u4',d:'Без пометок, обложка немного потёрта.',cond:4,dep:false,until:plus(90),pub:true},
+  {id:4,t:'Проектор Epson EB-X06',cat:'tech',deal:'rent',p:500,days:2,loc:'Корпус А (главный)',o:'u5',d:'Для презентаций и кино в общаге. В комплекте HDMI-кабель и пульт.',cond:4,dep:true,until:plus(45),pub:true},
+  {id:5,t:'Палатка трёхместная',cat:'sport',deal:'rent',p:200,days:7,loc:'Общежитие №3',o:'u2',d:'Лёгкая, ставится за 10 минут. Отдаю чистой, жду такой же.',cond:3,dep:true,until:plus(120),pub:true},
+  {id:6,t:'Утюг Philips',cat:'home',deal:'free',p:0,tod:true,loc:'Общежитие №2',o:'u4',d:'Работает, купила новый. Заберите сегодня-завтра.',cond:3,dep:false,until:plus(7),pub:true},
+  {id:7,t:'Графический калькулятор Casio',cat:'tech',deal:'sale',p:1500,loc:'Корпус В',o:'u3',d:'fx-9860GII, нужен был для одного курса.',cond:5,dep:false,until:plus(60),pub:true},
+  {id:8,t:'Набор отвёрток, 24 предмета',cat:'tools',deal:'rent',p:50,days:5,loc:'Общежитие №2',o:'u5',d:'Есть шестигранники и торкс.',cond:4,dep:false,until:plus(90),pub:true},
+  {id:9,t:'Демидович, сборник задач',cat:'books',deal:'free',p:0,loc:'Корпус А (главный)',o:'u3',d:'Отдам бесплатно, решения не вписаны.',cond:3,dep:false,until:plus(30),pub:true}],
+ C:[
+  {id:1,l:1,u:'u2',m:[['u2','Привет! Дрель свободна на эти выходные',-50],['me','Супер, могу забрать в пятницу вечером?',-48],['u2','Да, после 18:00 в 214 комнате',-47]],unread:1},
+  {id:2,l:3,u:'u4',m:[['me','Учебник ещё актуален?',-30],['u4','Да, можно забрать завтра',-20]],unread:0}],
+ R:[
+  {a:'u3',t:'u2',l:5,s:5,x:'Палатка в отличном состоянии, всё объяснила.',d:plus(-12)},
+  {a:'u5',t:'u2',l:1,s:5,x:'Быстро договорились, спасибо!',d:plus(-30)},
+  {a:'u2',t:'me',l:1,s:5,x:'Вернул дрель вовремя и с заряженными аккумуляторами.',d:plus(-20)},
+  {a:'u4',t:'me',l:3,s:4,x:'Всё хорошо, немного опоздал к встрече.',d:plus(-40)},
+  {a:'u2',t:'u3',l:2,s:4,x:'Костюм отличный.',d:plus(-15)},
+  {a:'me',t:'u5',l:4,s:5,x:'Проектор работал без проблем.',d:plus(-22)}],
+ form:null,loading:false,lastErr:null};
+}
+fresh();
+const rating=u=>{const r=S.R.filter(x=>x.t===u);return r.length?{v:(r.reduce((a,b)=>a+b.s,0)/r.length).toFixed(1),n:r.length}:{v:'—',n:0}};
+const st=n=>'★★★★★'.slice(0,Math.round(n))+'☆☆☆☆☆'.slice(0,5-Math.round(n));
+const ava=(u,s=44)=>`<div class="ava" style="background:${USERS[u].c};width:${s}px;height:${s}px">${USERS[u].n[0]}</div>`;
+const priceTxt=l=>l.deal==='free'?'Бесплатно':l.deal==='rent'?`${l.p} ₽ / день`:`${l.p} ₽`;
+const myL=()=>S.newbie?S.L.filter(l=>l.o==='me'&&l.mine):S.L.filter(l=>l.o==='me');
+const chats=()=>S.newbie?S.C.filter(c=>c.mine):S.C;
+
+const scr=document.getElementById('scr');
+let hist=[];
+const SCREENS={
+ login:{n:'Вход'},feed:{n:'Лента',tab:'feed'},item:{n:'Карточка вещи'},add:{n:'Новое объявление',tab:'add'},
+ done:{n:'Объявление опубликовано'},chats:{n:'Чаты',tab:'chats'},chat:{n:'Чат'},profile:{n:'Профиль',tab:'profile'},
+ user:{n:'Профиль владельца и отзывы'},review:{n:'Оставить отзыв'}};
+let cur={s:'login'};
+
+function go(s,p={},push=true){
+ if(!S.auth&&s!=='login')s='login';
+ if(push&&cur)hist.push(cur);
+ cur={s,...p};render();
+ try{history.replaceState(null,'','#'+s+(p.id?'-'+p.id:''))}catch(e){}
+}
+function back(){cur=hist.pop()||{s:S.auth?'feed':'login'};render()}
+function tab(s){hist=[];cur={s};render()}
+function toast(t){const e=scr.querySelector('.toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+const bar=(title,opt={})=>`<div class="bar">${opt.back?'<button class="ib" data-a="back" aria-label="Назад">←</button>':''}<h2>${esc(title)}</h2>${opt.right||''}</div>`;
+const tabs=a=>{const un=chats().reduce((s,c)=>s+c.unread,0);return `<nav class="tabs">${[['feed','Лента'],['add','Добавить'],['chats','Чаты'],['profile','Профиль']].map(([k,n])=>`<button data-tab="${k}" class="${a===k?'on':''}">${ICON[k]}<span>${n}${k==='chats'&&un?` <span class="badge">${un}</span>`:''}</span></button>`).join('')}</nav>`};
+const state=(big,h,t,btn)=>`<div class="state"><div class="big">${big}</div><h3>${h}</h3><p>${t}</p>${btn||''}</div>`;
+
+const V={
+ login(){const e=cur.err||{};return `<div class="body f">
+  <div class="logo">${pic('other').replace('#868e96','#ee5a24')}</div>
+  <h2 class="center" style="font-size:26px;margin:0">Кампус-Шеринг</h2>
+  <p class="center meta" style="margin:4px 0 14px">Берите вещи у соседей, а не в магазине</p>
+  <label for="em">Почта вуза</label><input id="em" type="email" placeholder="name@campus.edu" class="${e.em?'err':''}" value="${esc(cur.em||'')}">${e.em?`<div class="emsg">${e.em}</div>`:''}
+  <label for="pw">Пароль</label><input id="pw" type="password" placeholder="Не меньше 6 символов" class="${e.pw?'err':''}">${e.pw?`<div class="emsg">${e.pw}</div>`:''}
+  <button class="btn" data-a="login">Войти</button>
+  <button class="btn ghost" data-a="demo">Заполнить демо-аккаунт</button>
+  <p class="meta center">Вход только для студентов вуза: почта должна заканчиваться на @campus.edu</p></div>`},
+ feed(){
+  let body;
+  if(S.loading)body='<div class="spin" role="status" aria-label="Загрузка"></div>';
+  else if(S.net)body=state('!','Нет соединения','Не удалось загрузить объявления. Проверьте интернет и попробуйте ещё раз.','<button class="btn" data-a="retry">Повторить</button>');
+  else{
+   const q=S.q.trim().toLowerCase();
+   const list=S.L.filter(l=>l.pub).filter(l=>(S.cat==='all'||l.cat===S.cat)&&(S.loc==='all'||l.loc===S.loc)&&(!q||(l.t+' '+l.d).toLowerCase().includes(q)));
+   body=list.length?list.map(l=>`<button class="card" data-item="${l.id}"><div class="ph">${l.img?`<img src="${l.img}" alt="" style="width:100%;height:100%;object-fit:cover">`:pic(l.cat)}</div><div><span class="tag t-${l.deal}">${DEAL[l.deal]}</span><b>${esc(l.t)}</b><div class="price">${priceTxt(l)}</div><div class="meta">${esc(l.loc)} · ★ ${rating(l.o).v}</div></div></button>`).join('')
+   :state('?','Ничего не нашлось','Попробуйте другую категорию, корпус или запрос.','<button class="btn sec" data-a="reset">Сбросить фильтры</button>');
+  }
+  return bar('Лента')+`<div class="body"><div class="search"><input id="q" type="search" placeholder="Дрель, костюм, учебник…" value="${esc(S.q)}" aria-label="Поиск"></div>
+  <div class="chips">${[{id:'all',n:'Все'},...CATS].map(c=>`<button data-cat="${c.id}" class="${S.cat===c.id?'on':''}">${c.n}</button>`).join('')}</div>
+  <select class="sel" id="loc" aria-label="Корпус или общежитие"><option value="all">Все корпуса и общежития</option>${LOCS.map(l=>`<option ${S.loc===l?'selected':''}>${l}</option>`).join('')}</select>
+  ${body}</div>`+tabs('feed')},
+ item(){const l=S.L.find(x=>x.id==cur.id);const r=rating(l.o);const mine=l.o==='me';
+  return bar(l.t,{back:1})+`<div class="body"><div class="hero">${l.img?`<img src="${l.img}" alt="" style="width:100%;height:100%;object-fit:cover">`:pic(l.cat)}</div>
+  <span class="tag t-${l.deal}">${DEAL[l.deal]}</span><h2 style="margin:2px 0 0;font-size:22px;line-height:1.2">${esc(l.t)}</h2><div class="price" style="font-size:20px">${priceTxt(l)}${l.deal==='rent'&&l.days?`, до ${l.days} дн.`:''}</div>
+  <p>${esc(l.d)}</p>
+  <div class="box kv"><span>Категория</span><span>${CATS.find(c=>c.id===l.cat).n}</span><span>Где забрать</span><span>${esc(l.loc)}</span><span>Состояние</span><span>${l.cond} из 5</span><span>Доступно до</span><span>${dstr(l.until)}</span><span>Залог</span><span>${l.dep?'Нужен':'Не нужен'}</span><span>Забрать сегодня</span><span>${l.tod?'Можно':'По договорённости'}</span>${l.ph?`<span>Телефон</span><a href="tel:${esc(l.ph.replace(/[^\d+]/g,''))}">${esc(l.ph)}</a>`:''}</div>
+  <button class="box row" style="width:100%;text-align:left" data-user="${l.o}">${ava(l.o)}<div style="flex:1"><b>${USERS[l.o].n}${mine?' (вы)':''}</b><div class="meta"><span class="stars">${r.n?st(r.v):''}</span> ${r.v} · ${r.n} отзывов</div></div><span aria-hidden="true">›</span></button>
+  ${mine?'<p class="meta center">Это ваше объявление</p>':`<button class="btn" data-a="write">Написать владельцу</button>`}</div>`},
+ add(){const f=S.form||(S.form=blank());const e=f.err||{};
+  return bar('Новое объявление')+`<div class="body f">
+  <div class="photo" id="ph">${f.img?`<img src="${f.img}" alt="Фото вещи">`:f.cat?pic(f.cat):'Фото не выбрано'}</div>
+  <input type="file" id="file" accept="image/*" hidden><button class="btn sec" data-a="photo">Выбрать фото</button>
+  <label for="ft">Название *</label><input id="ft" type="text" maxlength="60" placeholder="Например, дрель Bosch" value="${esc(f.t)}" class="${e.t?'err':''}">${e.t?`<div class="emsg">${e.t}</div>`:''}
+  <label for="fc">Категория *</label><select id="fc" class="${e.cat?'err':''}"><option value="">Выберите категорию</option>${CATS.map(c=>`<option value="${c.id}" ${f.cat===c.id?'selected':''}>${c.n}</option>`).join('')}</select>${e.cat?`<div class="emsg">${e.cat}</div>`:''}
+  <label>Тип сделки</label><div class="radios">${Object.entries(DEAL).map(([k,n])=>`<label><input type="radio" name="deal" value="${k}" ${f.deal===k?'checked':''}>${n}</label>`).join('')}</div>
+  ${f.deal!=='free'?`<label for="fp">${f.deal==='rent'?'Цена за день, ₽ *':'Цена, ₽ *'}</label><input id="fp" type="number" inputmode="numeric" maxlength="6" placeholder="0" value="${esc(f.p)}" class="${e.p?'err':''}">${e.p?`<div class="emsg">${e.p}</div>`:''}`:''}
+  ${f.deal==='rent'?`<label>Максимальный срок</label><div class="stepper"><button data-a="dm" aria-label="Меньше">−</button><b id="dd">${f.days} дн.</b><button data-a="dp" aria-label="Больше">+</button></div>`:''}
+  <label for="fcond">Состояние: <span id="cv">${f.cond}</span> из 5</label><input id="fcond" type="range" min="1" max="5" step="1" value="${f.cond}">
+  <label for="fl">Где забрать *</label><select id="fl" class="${e.loc?'err':''}"><option value="">Корпус или общежитие</option>${LOCS.map(l=>`<option ${f.loc===l?'selected':''}>${l}</option>`).join('')}</select>${e.loc?`<div class="emsg">${e.loc}</div>`:''}
+  <label for="fu">Доступно до</label><input id="fu" type="date" value="${f.until}">
+  <label for="fd">Описание</label><textarea id="fd" maxlength="500" placeholder="Состояние, комплектация, когда удобно встретиться">${esc(f.d)}</textarea>
+  <label for="fph">Телефон для связи (необязательно)</label><input id="fph" type="tel" maxlength="16" placeholder="+7 900 000-00-00" value="${esc(f.ph)}">
+  <div class="checks" style="margin-top:10px"><label><input type="checkbox" id="fdep" ${f.dep?'checked':''}>Нужен залог</label><label><input type="checkbox" id="ftod" ${f.tod?'checked':''}>Можно забрать сегодня</label></div>
+  <div class="sw"><span>Сразу показать в ленте</span><input type="checkbox" id="fpub" role="switch" ${f.pub?'checked':''} aria-label="Сразу показать в ленте"></div>
+  <button class="btn sec" data-a="preview">Показать результат</button>
+  ${f.sum?`<div class="summary">${f.sum}</div>`:''}
+  <button class="btn" data-a="publish" ${f.ok?'':'disabled'}>Опубликовать</button>
+  <button class="btn ghost" data-a="clear">Очистить</button></div>`+tabs('add')},
+ done(){const l=S.L.find(x=>x.id==cur.id);return bar('Готово')+`<div class="body">${state('✓',l.pub?'Объявление опубликовано':'Черновик сохранён',l.pub?'Соседи по кампусу уже видят его в ленте. Когда кто-то напишет, сообщение появится в «Чатах».':'Черновик виден только вам в профиле.',`<button class="btn" data-item="${l.id}">Открыть объявление</button><button class="btn ghost" data-tab="feed">В ленту</button>`)}</div>`+tabs('add')},
+ chats(){const cs=chats();return bar('Чаты')+`<div class="body">${cs.length?cs.map(c=>{const l=S.L.find(x=>x.id===c.l);const last=c.m[c.m.length-1];return `<button class="thread" data-chat="${c.id}"><div class="ph">${pic(l.cat)}</div><div style="flex:1"><b>${USERS[c.u].n}</b><div class="meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.t)}</div><div class="meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last[0]==='me'?'Вы: ':''}${esc(last[1])}</div></div>${c.unread?`<span class="badge">${c.unread}</span>`:''}</button>`}).join(''):state('…','Пока нет диалогов','Найдите вещь в ленте и напишите владельцу — переписка появится здесь.','<button class="btn" data-tab="feed">Перейти в ленту</button>')}</div>`+tabs('chats')},
+ chat(){const c=S.C.find(x=>x.id==cur.id);c.unread=0;const l=S.L.find(x=>x.id===c.l);
+  return bar(USERS[c.u].n,{back:1,right:'<button class="tb" data-a="rev">Отзыв</button>'})+`<button class="row box" style="margin:10px 12px 0;width:auto;text-align:left" data-item="${l.id}"><div class="ph" style="width:40px;height:40px;border-radius:8px;overflow:hidden">${pic(l.cat)}</div><div style="flex:1"><b style="font-size:14px">${esc(l.t)}</b><div class="price" style="font-size:13px">${priceTxt(l)}</div></div></button>
+  <div class="body"><div class="msgs">${c.m.map(([u,t,mn])=>`<div class="m ${u==='me'?'out':'in'}">${esc(t)}<small>${new Date(Date.now()+mn*60000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}${c.typing?'<div class="m in meta">печатает…</div>':''}</div></div>
+  <div class="compose"><input id="msg" placeholder="Сообщение" aria-label="Сообщение" maxlength="500"><button data-a="send" aria-label="Отправить" id="sendb" disabled>➤</button></div>`},
+ profile(){const r=rating('me');const mine=myL();const rv=S.R.filter(x=>x.t==='me'&&!S.newbie);
+  return bar('Профиль',{right:'<button class="tb" data-a="logout">Выйти</button>'})+`<div class="body">
+  <div class="box row">${ava('me',56)}<div><b style="font-size:18px">${USERS.me.n}</b><div class="meta">${USERS.me.g} · ${USERS.me.loc}</div><div class="meta"><span class="stars">${rv.length?st(r.v):''}</span> ${S.newbie?'Пока нет оценок':r.v+' · '+r.n+' отзывов'}</div></div></div>
+  <h3 style="margin:16px 4px 8px">Мои объявления</h3>${mine.length?mine.map(l=>`<button class="card" data-item="${l.id}"><div class="ph">${l.img?`<img src="${l.img}" alt="" style="width:100%;height:100%;object-fit:cover">`:pic(l.cat)}</div><div><span class="tag t-${l.deal}">${DEAL[l.deal]}</span>${l.pub?'':' <span class="tag" style="background:var(--line)">Черновик</span>'}<b>${esc(l.t)}</b><div class="price">${priceTxt(l)}</div></div></button>`).join(''):`<div class="box meta center">Вы ещё ничего не разместили.<button class="btn sec" data-tab="add">Разместить вещь</button></div>`}
+  <h3 style="margin:16px 4px 8px">Отзывы обо мне</h3>${rv.length?rv.map(x=>`<div class="box"><div class="row">${ava(x.a,32)}<b style="flex:1;font-size:14px">${USERS[x.a].n}</b><span class="stars">${st(x.s)}</span></div><p style="margin:6px 0 0;font-size:14px">${esc(x.x)}</p><div class="meta">${dstr(x.d)}</div></div>`).join(''):'<div class="box meta center">Отзывов пока нет. Они появятся после первой сделки.</div>'}
+  <h3 style="margin:16px 4px 8px">Режим демонстрации</h3><div class="box"><div class="sw"><span>Имитировать сбой сети</span><input type="checkbox" id="net" role="switch" ${S.net?'checked':''} aria-label="Имитировать сбой сети"></div><div class="sw"><span>Новый аккаунт (пустые экраны)</span><input type="checkbox" id="nb" role="switch" ${S.newbie?'checked':''} aria-label="Новый аккаунт"></div></div></div>`+tabs('profile')},
+ user(){const u=cur.id;const r=rating(u);const rv=S.R.filter(x=>x.t===u);const ls=S.L.filter(l=>l.o===u&&l.pub);
+  return bar(USERS[u].n,{back:1})+`<div class="body"><div class="box row">${ava(u,56)}<div><b style="font-size:18px">${USERS[u].n}</b><div class="meta">${USERS[u].g} · ${USERS[u].loc}</div><div class="meta"><span class="stars">${r.n?st(r.v):''}</span> ${r.v} · ${r.n} отзывов</div></div></div>
+  <h3 style="margin:16px 4px 8px">Отзывы</h3>${rv.length?rv.map(x=>`<div class="box"><div class="row">${ava(x.a,32)}<b style="flex:1;font-size:14px">${USERS[x.a].n}</b><span class="stars">${st(x.s)}</span></div><p style="margin:6px 0 0;font-size:14px">${esc(x.x)}</p><div class="meta">${dstr(x.d)}</div></div>`).join(''):'<div class="box meta center">Отзывов пока нет</div>'}
+  <h3 style="margin:16px 4px 8px">Вещи пользователя</h3>${ls.map(l=>`<button class="card" data-item="${l.id}"><div class="ph">${pic(l.cat)}</div><div><span class="tag t-${l.deal}">${DEAL[l.deal]}</span><b>${esc(l.t)}</b><div class="price">${priceTxt(l)}</div></div></button>`).join('')||'<div class="box meta center">Нет активных объявлений</div>'}</div>`},
+ review(){const c=S.C.find(x=>x.id==cur.id);const mine=myReview(c.l);
+  // Повторный заход редактирует свой отзыв, а не добавляет новый
+  if(mine&&cur.stars===undefined){cur.stars=mine.s;cur.txt=mine.x==='Без комментария'?'':mine.x}
+  const s=cur.stars||0;const e=cur.err;
+  const head=bar(mine?'Изменить отзыв':'Отзыв',{back:1})+`<div class="body f center">${ava(c.u,64).replace('class="ava"','class="ava" style="margin:10px auto"')}<b>${USERS[c.u].n}</b><p class="meta">Как прошла сделка «${esc(S.L.find(x=>x.id===c.l).t)}»? Вернули вовремя, всё как в описании?</p>`;
+  // Без сообщений с обеих сторон сделки не было — оценивать нечего
+  if(!talked(c))return head+'<p class="meta">Оценить можно после переписки: напишите владельцу и дождитесь ответа.</p></div>';
+  return head+`<div class="star-pick">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${i<=s?'on':''}" aria-label="${i} из 5">★</button>`).join('')}</div>${e?`<div class="emsg">${e}</div>`:''}
+  <label for="rt" style="text-align:left">Комментарий</label><textarea id="rt" maxlength="300" placeholder="Что понравилось, что можно улучшить">${esc(cur.txt||'')}</textarea>
+  <button class="btn" data-a="sendrev">${mine?'Сохранить изменения':'Отправить отзыв'}</button></div>`}
+};
+const myReview=l=>S.R.find(r=>r.a==='me'&&r.l===l);
+const talked=c=>c.m.some(m=>m[0]==='me')&&c.m.some(m=>m[0]!=='me');
+function blank(){const u=plus(14);return {t:'',cat:'',deal:'rent',p:'',days:3,cond:4,loc:'',until:u.toISOString().slice(0,10),d:'',ph:'',dep:false,tod:false,pub:true,img:null,sum:'',ok:false,err:{}}}
+
+function render(){
+ scr.innerHTML=V[cur.s]()+'<div class="toast" role="status"></div>';
+ document.querySelectorAll('#map button').forEach(b=>b.classList.toggle('on',b.dataset.s===cur.s));
+ const b=scr.querySelector('.body');if(b&&cur.s==='chat')b.scrollTop=b.scrollHeight;
+}
+function readForm(){const f=S.form,g=i=>scr.querySelector('#'+i);if(!g('ft'))return;
+ f.t=g('ft').value;f.cat=g('fc').value;f.deal=(scr.querySelector('input[name=deal]:checked')||{}).value||'rent';
+ if(g('fp'))f.p=g('fp').value;f.cond=+g('fcond').value;f.loc=g('fl').value;f.until=g('fu').value;f.d=g('fd').value;f.ph=g('fph').value;
+ f.dep=g('fdep').checked;f.tod=g('ftod').checked;f.pub=g('fpub').checked}
+function loadFeed(){S.loading=true;render();setTimeout(()=>{S.loading=false;if(cur.s==='feed')render()},600)}
+function addMsg(c,t){c.m.push(['me',t,0]);c.typing=true;render();
+ setTimeout(()=>{c.typing=false;c.m.push([c.u,['Отлично, договорились!','Да, вещь свободна. Когда удобно забрать?','Хорошо, напишу ближе к вечеру'][c.m.length%3],0]);
+ // Открытый чат показывает ответ сразу, иначе растёт счётчик непрочитанных
+ if(cur.s==='chat'&&cur.id==c.id)render();else{c.unread++;if(cur.s==='chats')render()}},1200)}
+
+scr.addEventListener('click',ev=>{
+ const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.tab){if(cur.s==='add')readForm();tab(d.tab);if(d.tab==='feed')loadFeed();return}
+ if(d.item)return go('item',{id:+d.item});
+ if(d.user)return go('user',{id:d.user});
+ if(d.chat)return go('chat',{id:+d.chat});
+ if(d.cat){S.cat=d.cat;return render()}
+ if(d.star){cur.stars=+d.star;cur.txt=scr.querySelector('#rt').value;cur.err=null;return render()}
+ const a=d.a,f=S.form;
+ if(a==='back')return back();
+ if(a==='demo'){scr.querySelector('#em').value='student@campus.edu';scr.querySelector('#pw').value='123456';return}
+ if(a==='login'){const em=scr.querySelector('#em').value.trim(),pw=scr.querySelector('#pw').value,err={};
+  if(!em)err.em='Введите почту';else if(!/^[^@\s]+@campus\.edu$/i.test(em))err.em='Нужна почта вуза: …@campus.edu';
+  if(!pw)err.pw='Введите пароль';else if(pw.length<6)err.pw='Пароль не короче 6 символов';else if(!err.em&&pw!=='123456')err.pw='Неверный пароль. Для демо: 123456';
+  if(Object.keys(err).length){cur.err=err;cur.em=em;return render()}
+  S.auth=true;hist=[];cur={s:'feed'};loadFeed();return}
+ if(a==='logout'){fresh();hist=[];cur={s:'login'};return render()}
+ if(a==='retry'){S.net=false;loadFeed();return}
+ if(a==='reset'){S.q='';S.cat='all';S.loc='all';return render()}
+ if(a==='write'){const l=S.L.find(x=>x.id==cur.id);let c=S.C.find(x=>x.l===l.id);
+  if(!c){c={id:S.C.length+1,l:l.id,u:l.o,m:[],unread:0,mine:true};S.C.unshift(c)}else c.mine=true;return go('chat',{id:c.id})}
+ if(a==='send'){const i=scr.querySelector('#msg');const v=i.value.trim();if(!v)return;addMsg(S.C.find(x=>x.id==cur.id),v);return}
+ if(a==='rev')return go('review',{id:cur.id});
+ if(a==='sendrev'){const tx=scr.querySelector('#rt').value.trim();if(!cur.stars){cur.err='Поставьте оценку от 1 до 5';cur.txt=tx;return render()}
+  const c=S.C.find(x=>x.id==cur.id);if(!talked(c))return;const old=myReview(c.l);
+  if(old){old.s=cur.stars;old.x=tx||'Без комментария';old.d=new Date();S.R.splice(S.R.indexOf(old),1);S.R.unshift(old)}
+  else S.R.unshift({a:'me',t:c.u,l:c.l,s:cur.stars,x:tx||'Без комментария',d:new Date()});
+  cur={s:'user',id:c.u};render();toast(old?'Отзыв обновлён':'Спасибо! Отзыв опубликован');return}
+ if(a==='photo')return scr.querySelector('#file').click();
+ if(a==='dm'||a==='dp'){readForm();f.days=Math.min(30,Math.max(1,f.days+(a==='dp'?1:-1)));f.ok=false;return render()}
+ if(a==='preview'){readForm();const e={};
+  if(!f.t.trim())e.t='Укажите название';if(!f.cat)e.cat='Выберите категорию';if(!f.loc)e.loc='Укажите, где забрать';
+  if(f.deal!=='free'&&!(+f.p>0))e.p='Укажите цену больше нуля';
+  f.err=e;f.ok=!Object.keys(e).length;
+  f.sum=f.ok?`<b>Проверьте объявление</b><br>${esc(f.t)} · ${CATS.find(c=>c.id===f.cat).n}<br>${DEAL[f.deal]}${f.deal!=='free'?', '+esc(f.p)+' ₽'+(f.deal==='rent'?' в день, до '+f.days+' дн.':''):''}<br>Состояние ${f.cond}/5 · ${esc(f.loc)} · до ${dstr(new Date(f.until))}<br>Залог: ${f.dep?'да':'нет'} · Забрать сегодня: ${f.tod?'да':'нет'}<br>${f.pub?'Сразу в ленту':'Сохранить черновиком'}${f.ph?'<br>Телефон: '+esc(f.ph):''}${f.d?'<br>«'+esc(f.d)+'»':''}`:'';
+  if(!f.ok)toast('Заполните обязательные поля');return render()}
+ if(a==='publish'){readForm();const id=Math.max(...S.L.map(l=>l.id))+1;
+  S.L.unshift({id,t:f.t.trim(),cat:f.cat,deal:f.deal,p:f.deal==='free'?0:+f.p,days:f.deal==='rent'?f.days:0,loc:f.loc,o:'me',mine:true,d:f.d.trim()||'Без описания',cond:f.cond,dep:f.dep,tod:f.tod,ph:f.ph.trim(),until:new Date(f.until),pub:f.pub,img:f.img});
+  S.form=null;hist=[];cur={s:'done',id};return render()}
+ if(a==='clear'){S.form=blank();render();toast('Форма очищена');return}
+});
+scr.addEventListener('input',ev=>{const t=ev.target;
+ if(t.id==='q'){S.q=t.value;const pos=t.selectionStart;render();const n=scr.querySelector('#q');n.focus();n.setSelectionRange(pos,pos)}
+ if(t.id==='msg')scr.querySelector('#sendb').disabled=!t.value.trim();
+ if(t.id==='fcond')scr.querySelector('#cv').textContent=t.value;
+ if(cur.s==='add'&&S.form&&S.form.ok){S.form.ok=false;const p=scr.querySelector('[data-a=publish]');if(p)p.disabled=true}
+});
+scr.addEventListener('change',ev=>{const t=ev.target;
+ if(t.id==='loc'){S.loc=t.value;render()}
+ if(t.id==='net'){S.net=t.checked;toast(S.net?'Лента покажет ошибку сети':'Сеть в норме')}
+ if(t.id==='nb'){S.newbie=t.checked;render()}
+ if(t.name==='deal'||t.id==='fc'){readForm();S.form.ok=false;render()}
+ if(t.id==='file'&&t.files[0]){const r=new FileReader();r.onload=()=>{readForm();S.form.img=r.result;render()};r.readAsDataURL(t.files[0])}
+});
+scr.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='msg'){ev.preventDefault();scr.querySelector('[data-a=send]').click()}});
+
+const SC=[
+ {h:'Найти и взять вещь на время',st:['Вход с почтой вуза','Лента → категория «Инструменты», «Общежитие №1»','Карточка дрели → профиль и отзывы владельца','«Написать владельцу» → договориться в чате'],go:()=>{S.auth=true;S.cat='tools';S.loc='Общежитие №1';hist=[];cur={s:'feed'};render()}},
+ {h:'Разместить объявление с фото',st:['«Добавить» → фото, название, категория, тип сделки','«Показать результат» проверяет поля и показывает сводку','«Опубликовать» → вещь в ленте и в профиле'],go:()=>{S.auth=true;hist=[];S.form=blank();cur={s:'add'};render()}},
+ {h:'Вернуть вещь и оставить отзыв',st:['«Чаты» → диалог с Марией о дрели','«Отзыв» → оценка и комментарий','Отзыв и новый рейтинг в профиле Марии'],go:()=>{S.auth=true;hist=[{s:'chats'}];cur={s:'chat',id:1};render()}},
+ {h:'Ошибки и пустые состояния',st:['Неверная почта или пароль на входе','Пустая выдача → «Сбросить фильтры»','Профиль → «Имитировать сбой сети» → «Повторить»','«Новый аккаунт» → пустые чаты и профиль'],go:()=>{fresh();hist=[];cur={s:'login',em:'ivan@gmail.com',err:{em:'Нужна почта вуза: …@campus.edu'}};render()}}];
+document.getElementById('scen').innerHTML=SC.map((s,i)=>`<div class="sc"><h3>${s.h}</h3><ol>${s.st.map(x=>`<li>${x}</li>`).join('')}</ol><button data-sc="${i}">Пройти сценарий</button></div>`).join('');
+document.getElementById('scen').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b)SC[+b.dataset.sc].go()});
+const MAPS=[['login',{}],['feed',{}],['item',{id:1}],['user',{id:'u2'}],['add',{}],['chats',{}],['chat',{id:1}],['review',{id:1}],['profile',{}]];
+document.getElementById('map').innerHTML=MAPS.map(([s])=>`<button data-s="${s}">${SCREENS[s].n}</button>`).join('');
+document.getElementById('map').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const [s,p]=MAPS.find(m=>m[0]===b.dataset.s);if(s!=='login')S.auth=true;else{fresh()}hist=SCREENS[s].tab||s==='login'?[]:[{s:s==='chat'||s==='review'?'chats':'feed'}];if(s==='review')hist.push({s:'chat',id:1});cur={s,...p};render()});
+render();
+}
+</script>
+</body>
+</html>
