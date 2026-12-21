@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CampusShare.Pages.ListingDetailsPage"
+             Title="Объявление">
+    <Grid>
+        <ScrollView x:Name="ContentScroll" IsVisible="False">
+            <VerticalStackLayout Padding="14,12,14,24" Spacing="6">
+                <Border x:Name="PhotoFrame" StrokeThickness="0" StrokeShape="RoundRectangle 18" HeightRequest="220" Margin="0,0,0,6">
+                    <Image x:Name="PhotoImage" Aspect="AspectFill" />
+                </Border>
+                <Border x:Name="DealTag" Style="{StaticResource Tag}">
+                    <Label x:Name="DealLabel" FontSize="12" FontAttributes="Bold" />
+                </Border>
+                <Label x:Name="TitleLabel" Style="{StaticResource Title}" />
+                <Label x:Name="PriceLabel" Style="{StaticResource Price}" FontSize="20" />
+                <Label x:Name="DescriptionLabel" Margin="0,4,0,8" />
+
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="4">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Категория" Style="{StaticResource Muted}" FontSize="14" />
+                        <Label Grid.Row="0" Grid.Column="1" x:Name="CategoryLabel" FontSize="14" />
+                        <Label Grid.Row="1" Grid.Column="0" Text="Где забрать" Style="{StaticResource Muted}" FontSize="14" />
+                        <Label Grid.Row="1" Grid.Column="1" x:Name="LocationLabel" FontSize="14" />
+                        <Label Grid.Row="2" Grid.Column="0" Text="Состояние" Style="{StaticResource Muted}" FontSize="14" />
+                        <Label Grid.Row="2" Grid.Column="1" x:Name="ConditionLabel" FontSize="14" />
+                        <Label Grid.Row="3" Grid.Column="0" Text="Доступно до" Style="{StaticResource Muted}" FontSize="14" />
+                        <Label Grid.Row="3" Grid.Column="1" x:Name="UntilLabel" FontSize="14" />
+                        <Label Grid.Row="4" Grid.Column="0" Text="Залог" Style="{StaticResource Muted}" FontSize="14" />
+                        <Label Grid.Row="4" Grid.Column="1" x:Name="DepositLabel" FontSize="14" />
+                        <Label Grid.Row="5" Grid.Column="0" Text="Забрать сегодня" Style="{StaticResource Muted}" FontSize="14" />
+                        <Label Grid.Row="5" Grid.Column="1" x:Name="TodayLabel" FontSize="14" />
+                        <!-- Телефон необязателен: строка видна, только если его указали -->
+                        <Label Grid.Row="6" Grid.Column="0" x:Name="PhoneCaption" Text="Телефон" Style="{StaticResource Muted}" FontSize="14" />
+                        <Label Grid.Row="6" Grid.Column="1" x:Name="PhoneLabel" FontSize="14" TextColor="{StaticResource Primary}"
+                               TextDecorations="Underline">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPhoneTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                </Border>
+
+                <!-- Владелец: нажатие открывает профиль и отзывы -->
+                <Border Style="{StaticResource Card}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnOwnerTapped" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <Border Grid.Column="0" x:Name="OwnerAvatar" Style="{StaticResource Avatar}">
+                            <Label x:Name="OwnerInitial" Style="{StaticResource AvatarText}" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label x:Name="OwnerName" FontAttributes="Bold" />
+                            <HorizontalStackLayout Spacing="6">
+                                <Label x:Name="OwnerStars" Style="{StaticResource Stars}" />
+                                <Label x:Name="OwnerRating" Style="{StaticResource Muted}" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="›" FontSize="24" TextColor="{StaticResource MutedColor}" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <Button x:Name="WriteButton" Text="Написать владельцу" Clicked="OnWriteClicked" />
+                <Label x:Name="MineLabel" Text="Это ваше объявление" Style="{StaticResource Muted}"
+                       HorizontalOptions="Center" IsVisible="False" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <ActivityIndicator x:Name="Loading" IsRunning="True" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

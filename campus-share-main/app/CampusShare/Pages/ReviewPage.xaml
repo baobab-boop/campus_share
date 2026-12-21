@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CampusShare.Pages.ReviewPage"
+             Title="Отзыв">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,24" Spacing="8">
+            <Border x:Name="Avatar" Style="{StaticResource Avatar}" WidthRequest="64" HeightRequest="64"
+                    StrokeShape="RoundRectangle 32" HorizontalOptions="Center">
+                <Label x:Name="Initial" Style="{StaticResource AvatarText}" FontSize="26" />
+            </Border>
+            <Label x:Name="NameLabel" FontAttributes="Bold" FontSize="18" HorizontalOptions="Center" />
+            <Label x:Name="QuestionLabel" Style="{StaticResource StateText}" />
+
+            <!-- Отзыв только после переписки: иначе сделки не было -->
+            <Label x:Name="BlockedLabel" IsVisible="False" Style="{StaticResource StateText}"
+                   Text="Оценить можно после переписки: напишите владельцу и дождитесь ответа." />
+
+            <VerticalStackLayout x:Name="FormPanel" Spacing="8">
+            <!-- Оценка звёздами -->
+            <HorizontalStackLayout x:Name="StarsRow" Spacing="4" HorizontalOptions="Center" Margin="0,8">
+                <Button Text="★" CommandParameter="1" Clicked="OnStarClicked" />
+                <Button Text="★" CommandParameter="2" Clicked="OnStarClicked" />
+                <Button Text="★" CommandParameter="3" Clicked="OnStarClicked" />
+                <Button Text="★" CommandParameter="4" Clicked="OnStarClicked" />
+                <Button Text="★" CommandParameter="5" Clicked="OnStarClicked" />
+            </HorizontalStackLayout>
+            <Label x:Name="StarsHint" Text="Нажмите на звезду" Style="{StaticResource Muted}" HorizontalOptions="Center" />
+            <Label x:Name="StarsError" Text="Поставьте оценку от 1 до 5" Style="{StaticResource Error}" HorizontalOptions="Center" />
+
+            <Label Text="Комментарий" Style="{StaticResource FieldLabel}" />
+            <Editor x:Name="CommentEditor" Placeholder="Что понравилось, что можно улучшить" MaxLength="300"
+                    AutoSize="TextChanges" MinimumHeightRequest="90" />
+
+            <Button x:Name="SendButton" Text="Отправить отзыв" Clicked="OnSendClicked" Margin="0,8,0,0" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

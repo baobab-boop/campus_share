@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Форма «Новое объявление» — она же анкета из ДЗ №1.
+  Здесь собраны все обязательные контролы с явно заданными в XAML свойствами
+  (см. таблицу соответствия в README.md).
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CampusShare.Pages.NewListingPage"
+             Title="Новое объявление">
+
+    <ScrollView x:Name="FormScroll">
+        <VerticalStackLayout x:Name="FormStack" Spacing="10" Padding="16,12,16,32">
+
+            <!-- Label ×2: Text, FontSize, FontAttributes -->
+            <Label x:Name="HeaderLabel" Text="Что хотите отдать?" FontSize="24" FontAttributes="Bold" />
+            <Label x:Name="HintLabel" Text="Поля со звёздочкой обязательны" FontSize="14" FontAttributes="Italic"
+                   TextColor="{StaticResource MutedColor}" Margin="0,0,0,4" />
+
+            <!-- Image: Source, Aspect, HeightRequest -->
+            <Border x:Name="PhotoFrame" StrokeThickness="0" StrokeShape="RoundRectangle 16">
+                <Image x:Name="PhotoImage" Source="photo_placeholder.png" Aspect="AspectFill" HeightRequest="180" />
+            </Border>
+            <Button x:Name="PickPhotoButton" Text="Выбрать фото" Style="{StaticResource SecondaryButton}"
+                    Clicked="OnPickPhotoClicked" />
+
+            <!-- Entry №1: Keyboard=Text -->
+            <Label x:Name="TitleCaption" Text="Название *" Style="{StaticResource FieldLabel}" />
+            <Entry x:Name="TitleEntry" Placeholder="Например, дрель Bosch" Keyboard="Text" MaxLength="60"
+                   TextChanged="OnFormChanged" />
+            <Label x:Name="TitleError" Text="Укажите название" Style="{StaticResource Error}" />
+
+            <!-- Picker: Title + варианты в ItemsSource -->
+            <Label x:Name="CategoryCaption" Text="Категория *" Style="{StaticResource FieldLabel}" />
+            <Picker x:Name="CategoryPicker" Title="Выберите категорию" SelectedIndexChanged="OnCategoryChanged">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Инструменты</x:String>
+                        <x:String>Одежда и костюмы</x:String>
+                        <x:String>Учебники</x:String>
+                        <x:String>Техника</x:String>
+                        <x:String>Спорт и отдых</x:String>
+                        <x:String>Для дома</x:String>
+                        <x:String>Другое</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+            <Label x:Name="CategoryError" Text="Выберите категорию" Style="{StaticResource Error}" />
+
+            <!-- RadioButton ×3 в одной группе: Content, GroupName, Value -->
+            <Label x:Name="DealCaption" Text="Тип сделки" Style="{StaticResource FieldLabel}" />
+            <VerticalStackLayout x:Name="DealGroup" Spacing="0">
+                <RadioButton x:Name="RentRadio" Content="Отдам на время" GroupName="DealType" Value="Rent"
+                             IsChecked="True" CheckedChanged="OnDealChanged" />
+                <RadioButton x:Name="SaleRadio" Content="Продам" GroupName="DealType" Value="Sale"
+                             CheckedChanged="OnDealChanged" />
+                <RadioButton x:Name="FreeRadio" Content="Отдам бесплатно" GroupName="DealType" Value="Free"
+                             CheckedChanged="OnDealChanged" />
+            </VerticalStackLayout>
+
+            <!-- Grid с явными RowDefinitions/ColumnDefinitions: цена + срок аренды -->
+            <Grid x:Name="PriceGrid" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*" ColumnSpacing="12" RowSpacing="4">
+                <Label x:Name="PriceCaption" Grid.Row="0" Grid.Column="0" Text="Цена за день, ₽ *" Style="{StaticResource FieldLabel}" />
+
+                <!-- Привязка через x:Reference с явными Path и Mode; видимость зависит от выбранного типа сделки -->
+                <Label x:Name="DaysCaption" Grid.Row="0" Grid.Column="1" Style="{StaticResource FieldLabel}"
+                       Text="{Binding Source={x:Reference DaysStepper}, Path=Value, Mode=OneWay, StringFormat='Срок: до {0} дн.'}"
+                       IsVisible="{Binding Source={x:Reference RentRadio}, Path=IsChecked, Mode=OneWay}" />
+
+                <!-- Entry №2: Keyboard=Numeric -->
+                <Entry x:Name="PriceEntry" Grid.Row="1" Grid.Column="0" Placeholder="0" Keyboard="Numeric" MaxLength="6"
+                       TextChanged="OnFormChanged" />
+
+                <!-- Stepper: Minimum, Maximum, Value, Increment -->
+                <Stepper x:Name="DaysStepper" Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="30" Value="3" Increment="1"
+                         VerticalOptions="Center" ValueChanged="OnNumberChanged"
+                         IsVisible="{Binding Source={x:Reference RentRadio}, Path=IsChecked, Mode=OneWay}" />
+
+                <Label x:Name="PriceError" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                       Text="Укажите цену больше нуля" Style="{StaticResource Error}" />
+            </Grid>
+
+            <!-- Slider: Minimum, Maximum, Value -->
+            <Label x:Name="ConditionCaption" Style="{StaticResource FieldLabel}"
+                   Text="{Binding Source={x:Reference ConditionSlider}, Path=Value, Mode=OneWay, StringFormat='Состояние: {0:0} из 5'}" />
+            <Slider x:Name="ConditionSlider" Minimum="1" Maximum="5" Value="4"
+                    MinimumTrackColor="{StaticResource Primary}" ThumbColor="{StaticResource Primary}"
+                    ValueChanged="OnConditionChanged" />
+
+            <!-- Второй Picker: корпус/общежитие -->
+            <Label x:Name="LocationCaption" Text="Где забрать *" Style="{StaticResource FieldLabel}" />
+            <Picker x:Name="LocationPicker" Title="Корпус или общежитие" SelectedIndexChanged="OnFormChanged">
+                <Picker.Items>
+                    <x:String>Корпус А (главный)</x:String>
+                    <x:String>Корпус Б</x:String>
+                    <x:String>Корпус В</x:String>
+                    <x:String>Общежитие №1</x:String>
+                    <x:String>Общежитие №2</x:String>
+                    <x:String>Общежитие №3</x:String>
+                </Picker.Items>
+            </Picker>
+            <Label x:Name="LocationError" Text="Укажите, где забрать" Style="{StaticResource Error}" />
+
+            <!-- DatePicker: Format, Date, MinimumDate, MaximumDate (начальная дата внутри диапазона) -->
+            <Label x:Name="UntilCaption" Text="Доступно до" Style="{StaticResource FieldLabel}" />
+            <DatePicker x:Name="UntilPicker" Format="dd.MM.yyyy"
+                        MinimumDate="2026-01-01" MaximumDate="2027-12-31" Date="2027-01-10"
+                        DateSelected="OnDateSelected" />
+
+            <!-- Editor: Placeholder, AutoSize, MaxLength -->
+            <Label x:Name="DescriptionCaption" Text="Описание" Style="{StaticResource FieldLabel}" />
+            <Editor x:Name="DescriptionEditor" Placeholder="Состояние, комплектация, когда удобно встретиться"
+                    AutoSize="TextChanges" MaxLength="500" MinimumHeightRequest="90" TextChanged="OnFormChanged" />
+
+            <!-- Entry №3: Keyboard=Telephone -->
+            <Label x:Name="PhoneCaption" Text="Телефон для связи (необязательно)" Style="{StaticResource FieldLabel}" />
+            <Entry x:Name="PhoneEntry" Placeholder="+7 900 000-00-00" Keyboard="Telephone" MaxLength="16"
+                   TextChanged="OnFormChanged" />
+
+            <!-- CheckBox ×2 и Switch: сетка 2×3 -->
+            <Grid x:Name="OptionsGrid" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,6,0,0">
+                <CheckBox x:Name="DepositCheckBox" Grid.Row="0" Grid.Column="0" IsChecked="False"
+                          Color="{StaticResource Primary}" CheckedChanged="OnCheckChanged" />
+                <Label x:Name="DepositLabel" Grid.Row="0" Grid.Column="1" Text="Нужен залог" VerticalOptions="Center" />
+
+                <CheckBox x:Name="TodayCheckBox" Grid.Row="1" Grid.Column="0" IsChecked="False"
+                          Color="{StaticResource Primary}" CheckedChanged="OnCheckChanged" />
+                <Label x:Name="TodayLabel" Grid.Row="1" Grid.Column="1" Text="Можно забрать сегодня" VerticalOptions="Center" />
+
+                <Switch x:Name="PublishSwitch" Grid.Row="2" Grid.Column="0" IsToggled="True"
+                        OnColor="{StaticResource Primary}" Toggled="OnPublishToggled" />
+                <Label x:Name="PublishLabel" Grid.Row="2" Grid.Column="1" Text="Сразу показать в ленте" VerticalOptions="Center" />
+            </Grid>
+
+            <!-- HorizontalStackLayout со Spacing: кнопки «Показать результат» и «Очистить» -->
+            <HorizontalStackLayout x:Name="ActionsRow" Spacing="10" HorizontalOptions="Fill" Margin="0,8,0,0">
+                <Button x:Name="ShowResultButton" Text="Показать результат" Style="{StaticResource SecondaryButton}"
+                        Clicked="OnShowResultClicked" />
+                <Button x:Name="ClearButton" Text="Очистить" Style="{StaticResource GhostButton}"
+                        Clicked="OnClearClicked" />
+            </HorizontalStackLayout>
+
+            <!-- Сводка всех ответов: видна только после успешной проверки -->
+            <Border x:Name="SummaryFrame" IsVisible="False" BackgroundColor="{StaticResource Soft}"
+                    StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="14,12" Margin="0,4,0,0">
+                <VerticalStackLayout x:Name="SummaryStack" Spacing="4">
+                    <Label x:Name="SummaryTitle" Text="Проверьте объявление" FontSize="16" FontAttributes="Bold" />
+                    <Label x:Name="SummaryLabel" FontSize="14" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- IsEnabled зависит от заполнения: включается после успешной проверки -->
+            <Button x:Name="PublishButton" Text="Опубликовать" IsEnabled="False" Clicked="OnPublishClicked" />
+            <ActivityIndicator x:Name="Busy" IsRunning="False" IsVisible="False" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

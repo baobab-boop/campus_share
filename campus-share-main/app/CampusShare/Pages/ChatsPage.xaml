@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:CampusShare.Models"
+             x:Class="CampusShare.Pages.ChatsPage"
+             Title="Чаты">
+    <Grid>
+        <CollectionView x:Name="ThreadsView" Margin="14,10,14,0" SelectionMode="None" IsVisible="False">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="16,48" Spacing="8">
+                    <Label Text="…" Style="{StaticResource StateIcon}" />
+                    <Label Text="Пока нет диалогов" Style="{StaticResource StateTitle}" />
+                    <Label Text="Найдите вещь в ленте и напишите владельцу — переписка появится здесь."
+                           Style="{StaticResource StateText}" />
+                    <Button Text="Перейти в ленту" Clicked="OnGoToFeedClicked" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChatThread">
+                    <Border Style="{StaticResource Card}" Padding="10" Margin="0,0,0,8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnThreadTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="52,*,Auto" ColumnSpacing="12">
+                            <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 12" HeightRequest="52">
+                                <Image Source="{Binding ListingPhoto}" Aspect="AspectFill" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding OtherUserName}" FontAttributes="Bold" />
+                                <Label Text="{Binding ListingTitle}" Style="{StaticResource Muted}" LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding LastMessageText}" Style="{StaticResource Muted}" LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="2" IsVisible="{Binding HasUnread}" BackgroundColor="{StaticResource Primary}"
+                                    StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="7,1" VerticalOptions="Center">
+                                <Label Text="{Binding Unread}" TextColor="{StaticResource White}" FontSize="12" FontAttributes="Bold" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <ActivityIndicator x:Name="Loading" IsRunning="True" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:CampusShare.Models"
+             x:Class="CampusShare.Pages.ProfilePage"
+             Title="Профиль">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Выйти" Clicked="OnLogoutClicked" />
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="14,12,14,24">
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Grid.Column="0" x:Name="Avatar" Style="{StaticResource Avatar}"
+                            WidthRequest="56" HeightRequest="56" StrokeShape="RoundRectangle 28">
+                        <Label x:Name="Initial" Style="{StaticResource AvatarText}" FontSize="22" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                        <Label x:Name="NameLabel" FontSize="18" FontAttributes="Bold" />
+                        <Label x:Name="SubtitleLabel" Style="{StaticResource Muted}" />
+                        <HorizontalStackLayout Spacing="6">
+                            <Label x:Name="StarsLabel" Style="{StaticResource Stars}" />
+                            <Label x:Name="RatingLabel" Style="{StaticResource Muted}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <Label Text="Мои объявления" Style="{StaticResource Section}" />
+            <VerticalStackLayout x:Name="MyListings">
+                <BindableLayout.EmptyView>
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Вы ещё ничего не разместили." Style="{StaticResource StateText}" />
+                            <Button Text="Разместить вещь" Style="{StaticResource SecondaryButton}" Clicked="OnAddClicked" />
+                        </VerticalStackLayout>
+                    </Border>
+                </BindableLayout.EmptyView>
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:Listing">
+                        <Border Style="{StaticResource Card}" Padding="10">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnListingTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="64,*" ColumnSpacing="12">
+                                <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 10" HeightRequest="64">
+                                    <Image Source="{Binding Photo}" Aspect="AspectFill" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Border Style="{StaticResource Tag}" BackgroundColor="{Binding DealBackground}">
+                                            <Label Text="{Binding DealText}" FontSize="12" FontAttributes="Bold" TextColor="{Binding DealForeground}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Tag}" BackgroundColor="{StaticResource Line}" IsVisible="{Binding IsDraft}">
+                                            <Label Text="{Binding StatusText}" FontSize="12" FontAttributes="Bold" />
+                                        </Border>
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                    <Label Text="{Binding PriceText}" Style="{StaticResource Price}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="Отзывы обо мне" Style="{StaticResource Section}" />
+            <VerticalStackLayout x:Name="MyReviews">
+                <BindableLayout.EmptyView>
+                    <Border Style="{StaticResource Card}">
+                        <Label Text="Отзывов пока нет. Они появятся после первой сделки." Style="{StaticResource StateText}" />
+                    </Border>
+                </BindableLayout.EmptyView>
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:Review">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="4">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                    <Border Grid.Column="0" Style="{StaticResource Avatar}" WidthRequest="32" HeightRequest="32"
+                                            StrokeShape="RoundRectangle 16" BackgroundColor="{Binding AuthorColor}">
+                                        <Label Text="{Binding AuthorInitial}" Style="{StaticResource AvatarText}" FontSize="14" />
+                                    </Border>
+                                    <Label Grid.Column="1" Text="{Binding AuthorName}" FontAttributes="Bold" FontSize="14" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding StarsText}" Style="{StaticResource Stars}" VerticalOptions="Center" />
+                                </Grid>
+                                <Label Text="{Binding Text}" FontSize="14" />
+                                <Label Text="{Binding DateText}" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="Режим демонстрации" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
+                    <Label Grid.Row="0" Grid.Column="0" Text="Имитировать сбой сети" VerticalOptions="Center" FontAttributes="Bold" />
+                    <Switch Grid.Row="0" Grid.Column="1" x:Name="NetworkSwitch" OnColor="{StaticResource Primary}" Toggled="OnNetworkToggled" />
+                    <Label Grid.Row="1" Grid.Column="0" Text="Новый аккаунт (пустые экраны)" VerticalOptions="Center" FontAttributes="Bold" />
+                    <Switch Grid.Row="1" Grid.Column="1" x:Name="NewAccountSwitch" OnColor="{StaticResource Primary}" Toggled="OnNewAccountToggled" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CampusShare.Pages.LoginPage"
+             Title="Вход">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,48,24,24" Spacing="8">
+            <Image Source="logo.png" WidthRequest="84" HeightRequest="84" HorizontalOptions="Center" />
+            <Label Text="Кампус-Шеринг" FontSize="26" FontAttributes="Bold" HorizontalOptions="Center" Margin="0,12,0,0" />
+            <Label Text="Берите вещи у соседей, а не в магазине" Style="{StaticResource Muted}" FontSize="15"
+                   HorizontalOptions="Center" Margin="0,0,0,16" />
+
+            <Label Text="Почта вуза" Style="{StaticResource FieldLabel}" />
+            <Entry x:Name="EmailEntry" Placeholder="name@campus.edu" Keyboard="Email" MaxLength="80"
+                   TextChanged="OnFieldChanged" ReturnType="Next" />
+            <Label x:Name="EmailError" Style="{StaticResource Error}" />
+
+            <Label Text="Пароль" Style="{StaticResource FieldLabel}" />
+            <Entry x:Name="PasswordEntry" Placeholder="Не меньше 6 символов" IsPassword="True" MaxLength="40"
+                   TextChanged="OnFieldChanged" ReturnType="Go" Completed="OnLoginClicked" />
+            <Label x:Name="PasswordError" Style="{StaticResource Error}" />
+
+            <Button x:Name="LoginButton" Text="Войти" Clicked="OnLoginClicked" Margin="0,12,0,0" />
+            <ActivityIndicator x:Name="Busy" IsRunning="False" IsVisible="False" HeightRequest="32" />
+            <Button Text="Заполнить демо-аккаунт" Style="{StaticResource GhostButton}" Clicked="OnDemoClicked" />
+            <Label Text="Вход только для студентов вуза: почта должна заканчиваться на @campus.edu"
+                   Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="0,12,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

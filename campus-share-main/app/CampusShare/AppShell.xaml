@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:CampusShare.Pages"
+       x:Class="CampusShare.AppShell"
+       Shell.FlyoutBehavior="Disabled">
+
+    <!-- Вход: без навигационной панели и вкладок -->
+    <ShellContent Route="login"
+                  ContentTemplate="{DataTemplate pages:LoginPage}"
+                  Shell.NavBarIsVisible="False"
+                  Shell.TabBarIsVisible="False" />
+
+    <!-- Основная часть: четыре вкладки -->
+    <TabBar Route="main">
+        <ShellContent Title="Лента" Icon="tab_feed.png" Route="feed"
+                      ContentTemplate="{DataTemplate pages:FeedPage}" />
+        <ShellContent Title="Добавить" Icon="tab_add.png" Route="add"
+                      ContentTemplate="{DataTemplate pages:NewListingPage}" />
+        <ShellContent Title="Чаты" Icon="tab_chats.png" Route="chats"
+                      ContentTemplate="{DataTemplate pages:ChatsPage}" />
+        <ShellContent Title="Профиль" Icon="tab_profile.png" Route="profile"
+                      ContentTemplate="{DataTemplate pages:ProfilePage}" />
+    </TabBar>
+</Shell>

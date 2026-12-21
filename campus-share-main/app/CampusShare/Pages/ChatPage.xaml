@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:CampusShare.Models"
+             x:Class="CampusShare.Pages.ChatPage"
+             Title="Чат">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Отзыв" Clicked="OnReviewClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- О какой вещи переписка -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="12,10,12,0" Padding="8">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnListingTapped" />
+            </Border.GestureRecognizers>
+            <Grid ColumnDefinitions="40,*" ColumnSpacing="10">
+                <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 8" HeightRequest="40">
+                    <Image x:Name="ListingImage" Aspect="AspectFill" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                    <Label x:Name="ListingTitle" FontAttributes="Bold" FontSize="14" LineBreakMode="TailTruncation" />
+                    <Label x:Name="ListingPrice" Style="{StaticResource Price}" FontSize="13" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <CollectionView Grid.Row="1" x:Name="MessagesView" Margin="12,8" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="Напишите первое сообщение — например, когда удобно забрать вещь."
+                       Style="{StaticResource StateText}" Margin="16,40" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChatMessage">
+                    <Grid Padding="0,4">
+                        <!-- Входящее -->
+                        <Border IsVisible="{Binding IsIncoming}" HorizontalOptions="Start" MaximumWidthRequest="280"
+                                BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Line}"
+                                StrokeShape="RoundRectangle 16,16,4,16" Padding="12,8">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Text}" />
+                                <Label Text="{Binding TimeText}" FontSize="11" TextColor="{StaticResource MutedColor}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <!-- Исходящее -->
+                        <Border IsVisible="{Binding IsMine}" HorizontalOptions="End" MaximumWidthRequest="280"
+                                BackgroundColor="{StaticResource Primary}" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 16,16,16,4" Padding="12,8">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Text}" TextColor="{StaticResource White}" />
+                                <Label Text="{Binding TimeText}" FontSize="11" TextColor="#FFE3D6" HorizontalOptions="End" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="12,8,12,12"
+              BackgroundColor="{StaticResource Surface}">
+            <Entry Grid.Column="0" x:Name="MessageEntry" Placeholder="Сообщение" MaxLength="500"
+                   Keyboard="Chat" TextChanged="OnMessageChanged" Completed="OnSendClicked" ReturnType="Send" />
+            <Button Grid.Column="1" x:Name="SendButton" Text="➤" WidthRequest="52" CornerRadius="26"
+                    IsEnabled="False" Clicked="OnSendClicked" Padding="0" />
+        </Grid>
+    </Grid>
+</ContentPage>
